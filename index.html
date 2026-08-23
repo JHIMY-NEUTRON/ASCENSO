@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Curso Avanzado</title>
+<meta name="description" content="Curso Avanzado">
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .app-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh; /* mejor soporte en móviles modernos */
+  }
+
+  iframe#appFrame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #0f172a;
+  }
+
+  /* Pantalla de carga mientras el iframe termina de cargar */
+  #loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    z-index: 5;
+    transition: opacity 0.4s ease;
+  }
+
+  #loader.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid rgba(226, 232, 240, 0.2);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  #loader p {
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    opacity: 0.85;
+  }
+
+  /* Mensaje de respaldo por si el sitio bloquea ser embebido en iframe */
+  #fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 32px;
+    z-index: 4;
+  }
+
+  #fallback.visible {
+    display: flex;
+  }
+
+  #fallback h1 {
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 600;
+  }
+
+  #fallback p {
+    max-width: 480px;
+    font-size: 15px;
+    line-height: 1.5;
+    opacity: 0.85;
+  }
+
+  #fallback a {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 12px 28px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 999px;
+    font-size: 15px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #fallback a:active {
+    transform: scale(0.97);
+  }
+
+  @media (min-width: 768px) {
+    #fallback a:hover {
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>Cargando Curso Avanzado…</p>
+  </div>
+
+  <div id="fallback">
+    <h1>Curso Avanzado</h1>
+    <p>El contenido no pudo mostrarse dentro de esta página. Puedes acceder directamente pulsando el siguiente botón.</p>
+    <a id="fallbackLink" href="#" target="_blank" rel="noopener">Abrir Curso Avanzado</a>
+  </div>
+
+  <iframe
+    id="appFrame"
+    title="Curso Avanzado"
+    allow="fullscreen; clipboard-read; clipboard-write; autoplay"
+    allowfullscreen
+    referrerpolicy="no-referrer"
+    loading="eager">
+  </iframe>
+</div>
+
+<script>
+  // La URL de destino se mantiene solo aquí, dentro del script,
+  // y nunca aparece en la barra de direcciones del navegador.
+  var DESTINO = "https://smart-recall-lab.lovable.app";
+
+  var frame = document.getElementById("appFrame");
+  var loader = document.getElementById("loader");
+  var fallback = document.getElementById("fallback");
+  var fallbackLink = document.getElementById("fallbackLink");
+
+  fallbackLink.href = DESTINO;
+
+  var resolved = false;
+  var loadTimeout;
+
+  function ocultarLoader() {
+    if (resolved) return;
+    resolved = true;
+    loader.classList.add("hidden");
+    clearTimeout(loadTimeout);
+  }
+
+  function mostrarFallback() {
+    if (fallback.classList.contains("visible")) return;
+    fallback.classList.add("visible");
+    ocultarLoader();
+    frame.style.display = "none";
+  }
+
+  frame.addEventListener("load", function () {
+    ocultarLoader();
+    // Verifica si el iframe fue bloqueado (about:blank u origen distinto sin acceso)
+    try {
+      var testAccess = frame.contentWindow.location.href;
+    } catch (e) {
+      // Origen cruzado: normal y esperado, no indica bloqueo.
+    }
+  });
+
+  frame.addEventListener("error", mostrarFallback);
+
+  // Si tras varios segundos no cargó nada, se asume que el sitio bloquea ser embebido
+  // (encabezado X-Frame-Options / Content-Security-Policy: frame-ancestors) y se muestra el respaldo.
+  loadTimeout = setTimeout(function () {
+    if (!resolved) {
+      mostrarFallback();
+    }
+  }, 9000);
+
+  frame.src = DESTINO;
+</script>
+
+</body>
+</html>
